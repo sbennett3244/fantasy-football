@@ -345,6 +345,61 @@ td.bold { color: var(--text); font-weight: 600; }
   background: var(--surface3); color: var(--text3); border: 1px solid var(--border);
 }
 
+/* ─── Podcast / Scouting ─────────────────────────────────────── */
+.pod-feed { display: flex; flex-direction: column; gap: 12px; }
+.pod-item {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 8px; overflow: hidden;
+}
+.pod-header {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 16px; cursor: pointer;
+  transition: background .12s;
+}
+.pod-header:hover { background: var(--surface2); }
+.pod-logo {
+  width: 44px; height: 44px; border-radius: 8px;
+  flex-shrink: 0; display: flex; align-items: center;
+  justify-content: center; font-size: 18px;
+  font-weight: 700;
+}
+.pod-logo-lr { background: #1a1a2e; color: #a78bfa; border: 1px solid #2d2060; }
+.pod-logo-ff { background: #1a2010; color: #4ade80; border: 1px solid #1e3a12; }
+.pod-meta { flex: 1; }
+.pod-show  { font-size: 9px; letter-spacing: 0.12em; color: var(--text3); margin-bottom: 3px; }
+.pod-title { font-size: 13px; color: var(--text); font-weight: 600; line-height: 1.4; }
+.pod-date  { font-size: 10px; color: var(--text3); margin-top: 3px; }
+.pod-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.pod-listen {
+  font-size: 10px; letter-spacing: 0.08em; color: var(--purple);
+  border: 1px solid #3a2860; background: #1a1330;
+  padding: 4px 12px; border-radius: 4px; text-decoration: none;
+  transition: all .15s; white-space: nowrap;
+}
+.pod-listen:hover { background: #241a42; }
+.pod-chevron {
+  font-size: 10px; color: var(--text3);
+  transition: transform .2s;
+}
+.pod-chevron.open { transform: rotate(180deg); }
+.pod-sparknotes {
+  display: none; padding: 0 16px 16px 74px;
+  border-top: 1px solid var(--border);
+}
+.pod-sparknotes.open { display: block; }
+.pod-sparknotes-head {
+  font-size: 9px; letter-spacing: 0.12em; color: var(--text3);
+  margin: 12px 0 8px; font-weight: 600;
+}
+.pod-bullet {
+  display: flex; gap: 8px; margin-bottom: 6px;
+  font-size: 11px; color: var(--text2); line-height: 1.55;
+  font-family: var(--sans);
+}
+.pod-bullet::before {
+  content: '·'; color: var(--purple); flex-shrink: 0; margin-top: 1px;
+}
+
 /* ─── Scoring Toggle ─────────────────────────────────────────── */
 .scoring-toggle {
   display: flex; align-items: center; gap: 2px;
@@ -388,47 +443,12 @@ td.bold { color: var(--text); font-weight: 600; }
     </div>
   </header>
 
-  <!-- ── Import Bar ── -->
-  <div class="import-bar">
-    <span class="import-bar-label">IMPORT DATA</span>
-    <div class="import-group">
-
-      <label class="file-btn" title="Upload projections CSV">
-        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
-          <path d="M8 10V3M5 6l3-3 3 3M3 11v2h10v-2"/>
-        </svg>
-        PROJECTIONS CSV
-        <input class="file-input" type="file" accept=".csv" id="upload-proj">
-      </label>
-
-      <label class="file-btn" title="Upload rankings CSV">
-        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
-          <path d="M8 10V3M5 6l3-3 3 3M3 11v2h10v-2"/>
-        </svg>
-        RANKINGS CSV
-        <input class="file-input" type="file" accept=".csv" id="upload-rank">
-      </label>
-
-      <label class="file-btn" title="Upload news/injury CSV">
-        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
-          <path d="M8 10V3M5 6l3-3 3 3M3 11v2h10v-2"/>
-        </svg>
-        NEWS CSV
-        <input class="file-input" type="file" accept=".csv" id="upload-news">
-      </label>
-
-      <span id="import-status" class="import-status"></span>
-    </div>
-    <span class="template-link" id="dl-templates">↓ download CSV templates</span>
-  </div>
-
   <!-- ── Nav ── -->
   <nav class="tabs">
     <div class="tab active" data-page="projections">PROJECTIONS</div>
     <div class="tab" data-page="rankings">RANKINGS</div>
-    <div class="tab" data-page="startsit">START / SIT</div>
     <div class="tab" data-page="news">INJURIES &amp; NEWS</div>
-    <div class="tab" data-page="guide">IMPORT GUIDE</div>
+    <div class="tab" data-page="scouting">SCOUTING INFO</div>
   </nav>
 
   <!-- ── Pages ── -->
@@ -437,10 +457,10 @@ td.bold { color: var(--text); font-weight: 600; }
     <!-- PROJECTIONS -->
     <section class="page active" id="page-projections">
       <div class="summary-row" id="proj-summary">
-        <div class="stat-card"><div class="stat-label">PLAYERS LOADED</div><div class="stat-val c-blue" id="s-count">—</div><div class="stat-sub">upload CSV to populate</div></div>
-        <div class="stat-card"><div class="stat-label">TOP PROJECTION</div><div class="stat-val c-green" id="s-top">—</div><div class="stat-sub" id="s-top-name">—</div></div>
-        <div class="stat-card"><div class="stat-label">AVG PROJECTION</div><div class="stat-val c-amber" id="s-avg">—</div><div class="stat-sub">all positions</div></div>
-        <div class="stat-card"><div class="stat-label">POSITIONS</div><div class="stat-val c-purple" id="s-pos">—</div><div class="stat-sub">distinct positions</div></div>
+        <div class="stat-card"><div class="stat-label">QB REPLACEMENT</div><div class="stat-val c-purple" id="s-rb-rl">—</div><div class="stat-sub" id="s-rb-rl-name">QB13 baseline</div></div>
+        <div class="stat-card"><div class="stat-label">RB REPLACEMENT</div><div class="stat-val c-green" id="s-wr-rl">—</div><div class="stat-sub" id="s-wr-rl-name">RB25 baseline</div></div>
+        <div class="stat-card"><div class="stat-label">WR REPLACEMENT</div><div class="stat-val c-blue" id="s-te-rl">—</div><div class="stat-sub" id="s-te-rl-name">WR37 baseline</div></div>
+        <div class="stat-card"><div class="stat-label">LAST DATA LOAD</div><div class="stat-val" id="s-last-load" style="font-size:15px;color:var(--text2)">—</div><div class="stat-sub" id="s-last-source">no data loaded</div></div>
       </div>
 
       <div class="section-head-row">
@@ -515,33 +535,6 @@ td.bold { color: var(--text); font-weight: 600; }
       </div>
     </section>
 
-    <!-- START / SIT -->
-    <section class="page" id="page-startsit">
-      <div class="section-head-row">
-        <div class="section-head-left">
-          <span class="section-title">START / SIT RECOMMENDATIONS</span>
-          <span class="chip">BASED ON LOADED PROJECTIONS</span>
-        </div>
-        <div class="section-head-right">
-          <div class="scoring-toggle">
-            <button class="scoring-btn active" data-scoring="std"  onclick="setScoringMode('std')">STD</button>
-            <button class="scoring-btn"        data-scoring="hppr" onclick="setScoringMode('hppr')">HALF-PPR</button>
-            <button class="scoring-btn"        data-scoring="ppr"  onclick="setScoringMode('ppr')">PPR</button>
-          </div>
-        </div>
-      </div>
-      <div class="ss-wrap" id="ss-wrap">
-        <div class="ss-card">
-          <div class="ss-head ss-start">▲ START THESE PLAYERS</div>
-          <div id="start-list"><div class="empty-state" style="padding:30px 0">Upload projections to generate recommendations</div></div>
-        </div>
-        <div class="ss-card">
-          <div class="ss-head ss-sit">▼ SIT THESE PLAYERS</div>
-          <div id="sit-list"><div class="empty-state" style="padding:30px 0">Upload projections to generate recommendations</div></div>
-        </div>
-      </div>
-    </section>
-
     <!-- NEWS -->
     <section class="page" id="page-news">
       <div class="section-head">
@@ -556,66 +549,25 @@ td.bold { color: var(--text); font-weight: 600; }
       <div class="news-list" id="news-list">
         <div class="empty-state">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10l6 6v10a2 2 0 01-2 2zM13 2v6h6M9 13h6M9 17h4"/></svg>
-          Upload a news CSV to populate the injury &amp; news feed
-          <p>See the Import Guide tab for the expected format.</p>
+          No news loaded
         </div>
       </div>
     </section>
 
-    <!-- IMPORT GUIDE -->
-    <section class="page" id="page-guide">
+    <!-- SCOUTING INFO -->
+    <section class="page" id="page-scouting">
       <div class="section-head">
-        <span class="section-title">CSV FORMAT &amp; R WORKFLOW</span>
+        <span class="section-title">SCOUTING INFO · PODCAST FEED</span>
+        <div class="filter-row" id="pod-filters">
+          <button class="filter-btn active" data-pod="ALL">ALL</button>
+          <button class="filter-btn" data-pod="LR">LATE ROUND</button>
+          <button class="filter-btn" data-pod="FF">FANTASY FOOTBALLERS</button>
+        </div>
       </div>
+      <div id="pod-feed"></div>
+    </section>
 
-      <div class="guide-grid">
-
-        <!-- Projections schema -->
-        <div class="guide-card">
-          <h3><span>01</span> PROJECTIONS CSV</h3>
-          <p>Export from R as <code>projections.csv</code> with these columns. All numeric columns can have decimals.</p>
-          <div class="col-list">
-            <div class="col-item"><span class="col-name">name</span><span class="col-desc">Player full name</span><span class="col-req">REQUIRED</span></div>
-            <div class="col-item"><span class="col-name">pos</span><span class="col-desc">QB / RB / WR / TE / K / DST</span><span class="col-req">REQUIRED</span></div>
-            <div class="col-item"><span class="col-name">team</span><span class="col-desc">3-letter team abbrev.</span><span class="col-req">REQUIRED</span></div>
-            <div class="col-item"><span class="col-name">opp</span><span class="col-desc">Opponent (e.g. vs CHI)</span></div>
-            <div class="col-item"><span class="col-name">proj</span><span class="col-desc">Projected fantasy points</span><span class="col-req">REQUIRED</span></div>
-            <div class="col-item"><span class="col-name">floor</span><span class="col-desc">Low-end projection</span></div>
-            <div class="col-item"><span class="col-name">ceil</span><span class="col-desc">High-end projection</span></div>
-            <div class="col-item"><span class="col-name">conf</span><span class="col-desc">Confidence % (0–100)</span></div>
-            <div class="col-item"><span class="col-name">week</span><span class="col-desc">NFL week number</span></div>
-            <div class="col-item"><span class="col-name">notes</span><span class="col-desc">Free-text analyst note</span></div>
-          </div>
-        </div>
-
-        <!-- Rankings schema -->
-        <div class="guide-card">
-          <h3><span>02</span> RANKINGS CSV</h3>
-          <p>One row per player per position. The site groups by <code>pos</code> and sorts by <code>rank</code>.</p>
-          <div class="col-list">
-            <div class="col-item"><span class="col-name">rank</span><span class="col-desc">Integer rank within position</span><span class="col-req">REQUIRED</span></div>
-            <div class="col-item"><span class="col-name">name</span><span class="col-desc">Player full name</span><span class="col-req">REQUIRED</span></div>
-            <div class="col-item"><span class="col-name">pos</span><span class="col-desc">Position (QB / RB / WR / TE)</span><span class="col-req">REQUIRED</span></div>
-            <div class="col-item"><span class="col-name">team</span><span class="col-desc">3-letter team abbrev.</span></div>
-            <div class="col-item"><span class="col-name">proj</span><span class="col-desc">Projected points</span></div>
-            <div class="col-item"><span class="col-name">change</span><span class="col-desc">Rank change (+/- integer)</span></div>
-            <div class="col-item"><span class="col-name">week</span><span class="col-desc">NFL week number</span></div>
-          </div>
-        </div>
-
-        <!-- News schema -->
-        <div class="guide-card">
-          <h3><span>03</span> NEWS / INJURIES CSV</h3>
-          <p>Each row is one news item or injury report. <code>impact</code> drives the color coding.</p>
-          <div class="col-list">
-            <div class="col-item"><span class="col-name">headline</span><span class="col-desc">Full news text</span><span class="col-req">REQUIRED</span></div>
-            <div class="col-item"><span class="col-name">player</span><span class="col-desc">Player name (optional)</span></div>
-            <div class="col-item"><span class="col-name">pos</span><span class="col-desc">Position tag</span></div>
-            <div class="col-item"><span class="col-name">impact</span><span class="col-desc">HIGH / MED / LOW</span><span class="col-req">REQUIRED</span></div>
-            <div class="col-item"><span class="col-name">timestamp</span><span class="col-desc">e.g. "2h ago" or date</span></div>
-            <div class="col-item"><span class="col-name">tag</span><span class="col-desc">Category (INJURY, RETURN…)</span></div>
-          </div>
-        </div>
+  </main>
 
         <!-- R code snippet -->
         <div class="guide-card">
@@ -641,33 +593,6 @@ projections <span class="kw">&lt;-</span> model_output <span class="kw">|&gt;</s
   <span class="str">"news.csv"</span>)</div>
         </div>
 
-        <!-- GitHub Pages deploy -->
-        <div class="guide-card" style="grid-column: 1 / -1;">
-          <h3><span>05</span> GITHUB PAGES SETUP</h3>
-          <p>This site is a single self-contained <code>index.html</code> — no build step required. To host on GitHub Pages:</p>
-          <div class="code-block"><span class="cm"># 1. Create a repo on GitHub (e.g. srffa)</span>
-<span class="cm"># 2. Add index.html to the repo root</span>
-git init
-git add index.html
-git commit -m <span class="str">"initial site"</span>
-git remote add origin https://github.com/YOU/srffa.git
-git push -u origin main
-
-<span class="cm"># 3. In repo Settings → Pages → Source: main / root</span>
-<span class="cm"># 4. Site goes live at: https://YOU.github.io/srffa/</span>
-
-<span class="cm"># Updating data: upload fresh CSVs in the browser</span>
-<span class="cm"># (data is not persisted between sessions — see below)</span></div>
-          <p class="mt16" style="font-family:var(--sans); color:var(--text2); font-size:11px; line-height:1.6;">
-            <strong style="color:var(--amber);">Note on persistence:</strong> CSV data lives in browser memory only — it resets on page reload. This is fine for personal use (just re-import when you open the site). A future upgrade path is to commit the CSVs to your repo and have the site <code>fetch()</code> them automatically on load — we can add that feature anytime.
-          </p>
-        </div>
-
-      </div>
-    </section>
-
-  </main>
-</div>
 
 <script>
 /* ══════════════════════════════════════════════
@@ -737,121 +662,48 @@ function scoredVal(player, field) {
 
 function setScoringMode(mode) {
   state.scoring = mode;
-  // Sync all scoring toggles across tabs
   document.querySelectorAll('.scoring-btn').forEach(b => {
     b.classList.toggle('active', b.dataset.scoring === mode);
   });
   renderProjections();
   renderRankings();
-  renderStartSit();
   updateSummary();
 }
-
-/* ══════════════════════════════════════════════
-   FILE UPLOADS
-══════════════════════════════════════════════ */
-function handleUpload(inputId, type) {
-  const input = document.getElementById(inputId);
-  input.addEventListener('change', e => {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = ev => {
-      try {
-        const rows = parseCSV(ev.target.result);
-        if (rows.length === 0) throw new Error('No data rows found');
-        if (type === 'proj') {
-          state.projections = rows;
-          renderProjections();
-          renderStartSit();
-          updateSummary();
-        } else if (type === 'rank') {
-          state.rankings = rows;
-          renderRankings();
-        } else if (type === 'news') {
-          state.news = rows;
-          renderNews();
-        }
-        showStatus(`✓ ${file.name} — ${rows.length} rows`, 'ok');
-        updateLastUpdated();
-        updateWeekPill();
-        input.value = '';
-      } catch (err) {
-        showStatus(`✗ ${err.message}`, 'err');
-      }
-    };
-    reader.readAsText(file);
-  });
-}
-
-handleUpload('upload-proj', 'proj');
-handleUpload('upload-rank', 'rank');
-handleUpload('upload-news', 'news');
-
-function showStatus(msg, cls) {
-  const el = document.getElementById('import-status');
-  el.textContent = msg;
-  el.className = `import-status ${cls}`;
-  clearTimeout(el._t);
-  el._t = setTimeout(() => { el.className = 'import-status'; }, 5000);
-}
-
-function updateLastUpdated() {
-  const now = new Date();
-  document.getElementById('last-updated').textContent =
-    `updated ${now.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}`;
-}
-
-function updateWeekPill() {
-  const weeks = [...state.projections, ...state.rankings]
-    .map(r => parseInt(r.week)).filter(n => !isNaN(n));
-  if (weeks.length) {
-    const w = Math.max(...weeks);
-    document.getElementById('week-pill').textContent = `WEEK ${w}`;
-    document.getElementById('rank-week-label').textContent = `WEEK ${w}`;
-  }
-}
-
-/* ══════════════════════════════════════════════
-   TEMPLATE DOWNLOAD
-══════════════════════════════════════════════ */
-document.getElementById('dl-templates').addEventListener('click', () => {
-  const files = [
-    ['projections_template.csv',
-      'name,pos,team,opp,proj,floor,ceil,conf,week,notes\n' +
-      'Justin Jefferson,WR,MIN,vs CHI,38.7,24,52,88,14,Favorable matchup\n' +
-      'Saquon Barkley,RB,PHI,vs DAL,28.9,17,40,80,14,\n'],
-    ['rankings_template.csv',
-      'rank,name,pos,team,proj,change,week\n' +
-      '1,Justin Jefferson,WR,MIN,38.7,0,14\n' +
-      '2,Tyreek Hill,WR,MIA,30.1,1,14\n'],
-    ['news_template.csv',
-      'headline,player,pos,impact,timestamp,tag\n' +
-      'Davante Adams (hamstring) limited — questionable vs KC,Davante Adams,WR,HIGH,2h ago,INJURY UPDATE\n' +
-      'Travis Kelce clears concussion protocol,Travis Kelce,TE,LOW,6h ago,CLEARED\n'],
-  ];
-  files.forEach(([name, content]) => {
-    const a = document.createElement('a');
-    a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(content);
-    a.download = name;
-    a.click();
-  });
-});
 
 /* ══════════════════════════════════════════════
    SUMMARY CARDS
 ══════════════════════════════════════════════ */
 function updateSummary() {
   const d = state.projections;
-  document.getElementById('s-count').textContent = d.length || '—';
   if (!d.length) return;
-  const sorted = [...d].sort((a,b) => scoredVal(b,'proj') - scoredVal(a,'proj'));
-  document.getElementById('s-top').textContent = fmt(scoredVal(sorted[0],'proj'));
-  document.getElementById('s-top-name').textContent = sorted[0].name || '—';
-  const avg = d.reduce((s,r) => s + scoredVal(r,'proj'), 0) / d.length;
-  document.getElementById('s-avg').textContent = avg.toFixed(1);
-  const positions = new Set(d.map(r => r.pos).filter(Boolean));
-  document.getElementById('s-pos').textContent = positions.size || '—';
+
+  // Replacement level baselines: QB13, RB25, WR37, TE13
+  const byPos = {};
+  d.forEach(r => {
+    const p = (r.pos||'').toUpperCase();
+    if (!byPos[p]) byPos[p] = [];
+    byPos[p].push(scoredVal(r,'proj'));
+  });
+  const rl = (pos, n) => {
+    const arr = (byPos[pos]||[]).sort((a,b)=>b-a);
+    return arr[n-1] !== undefined ? arr[n-1].toFixed(1) : '—';
+  };
+  const rlName = (pos, n) => {
+    const arr = [...d].filter(r=>(r.pos||'').toUpperCase()===pos)
+      .sort((a,b)=>scoredVal(b,'proj')-scoredVal(a,'proj'));
+    return arr[n-1] ? arr[n-1].name.split(' ').pop() : '';
+  };
+
+  document.getElementById('s-rb-rl').textContent      = rl('QB', 13);
+  document.getElementById('s-rb-rl-name').textContent = rlName('QB',13) ? `QB13 · ${rlName('QB',13)}` : 'QB13 baseline';
+  document.getElementById('s-wr-rl').textContent      = rl('RB', 25);
+  document.getElementById('s-wr-rl-name').textContent = rlName('RB',25) ? `RB25 · ${rlName('RB',25)}` : 'RB25 baseline';
+  document.getElementById('s-te-rl').textContent      = rl('WR', 37);
+  document.getElementById('s-te-rl-name').textContent = rlName('WR',37) ? `WR37 · ${rlName('WR',37)}` : 'WR37 baseline';
+
+  const now = new Date();
+  document.getElementById('s-last-load').textContent  = now.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+  document.getElementById('s-last-source').textContent = state.lastSource || 'ESPN · Mike Clay · May 2026';
 }
 
 /* ══════════════════════════════════════════════
@@ -979,54 +831,6 @@ function renderRankings() {
 }
 
 /* ══════════════════════════════════════════════
-   START / SIT  (auto-derived from projections)
-══════════════════════════════════════════════ */
-function renderStartSit() {
-  const rows = state.projections;
-  if (!rows.length) {
-    document.getElementById('start-list').innerHTML = `<div class="empty-state" style="padding:30px 0">Upload projections to generate recommendations</div>`;
-    document.getElementById('sit-list').innerHTML   = `<div class="empty-state" style="padding:30px 0">Upload projections to generate recommendations</div>`;
-    return;
-  }
-
-  const byPos = {};
-  rows.forEach(r => {
-    const p = (r.pos || 'UNK').toUpperCase();
-    if (!byPos[p]) byPos[p] = [];
-    byPos[p].push(r);
-  });
-
-  const starts = [], sits = [];
-  ['QB','RB','WR','TE'].forEach(pos => {
-    const group = (byPos[pos] || []).sort((a,b) => scoredVal(b,'proj') - scoredVal(a,'proj'));
-    if (group.length >= 1) starts.push(group[0]);
-    if (group.length >= 2) sits.push(group[group.length - 1]);
-  });
-
-  function playerCard(p, mode) {
-    const pos = (p.pos||'').toUpperCase();
-    const bg = posAvatarBg[pos] || '#1a1d28';
-    const fg = posAvatarFg[pos] || '#8890aa';
-    const initials = (p.name||'??').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
-    return `<div class="ss-player">
-      <div class="ss-avatar" style="background:${bg};color:${fg}">${initials}</div>
-      <div class="ss-info">
-        <div class="ss-name">${p.name || '—'}</div>
-        <div class="ss-meta"><span class="pos pos-${pos}" style="font-size:8px">${pos}</span>${p.team || ''} ${p.opp ? '· '+p.opp : ''}</div>
-      </div>
-      <div class="ss-pts ${mode === 'start' ? 'up-val' : 'down-val'}">${fmt(scoredVal(p,'proj'))}</div>
-    </div>`;
-  }
-
-  document.getElementById('start-list').innerHTML = starts.length
-    ? starts.map(p => playerCard(p, 'start')).join('')
-    : '<div class="empty-state" style="padding:20px 0">Not enough data</div>';
-  document.getElementById('sit-list').innerHTML = sits.length
-    ? sits.map(p => playerCard(p, 'sit')).join('')
-    : '<div class="empty-state" style="padding:20px 0">Not enough data</div>';
-}
-
-/* ══════════════════════════════════════════════
    NEWS
 ══════════════════════════════════════════════ */
 const impDot = { HIGH: '#f87171', MED: '#fbbf24', LOW: '#4ade80' };
@@ -1069,6 +873,140 @@ document.getElementById('news-filters').addEventListener('click', e => {
   state.newsImp = btn.dataset.imp;
   renderNews();
 });
+
+/* ══════════════════════════════════════════════
+   PODCAST / SCOUTING INFO
+══════════════════════════════════════════════ */
+const PODCASTS = [
+  {
+    id:'lr-1099', pod:'LR', show:'Late Round FF Podcast', date:'2026-05-20',
+    dateLabel:'May 20, 2026',
+    title:'Ep. 1099: Mailbag — Heavier Personnel, Tyler Shough & Draft-Day Values',
+    url:'https://podcasts.apple.com/us/podcast/the-late-round-fantasy-football-podcast/id1224965828',
+    notes:[
+      'JJ breaks down the growing heavier personnel trend across the NFL and what it means for RB and TE values in 2026 drafts.',
+      "Tyler Shough's landing spot in New Orleans discussed — JJ sees sneaky QB upside if the Saints' offense clicks.",
+      'Mailbag covers draft-day values: players consistently going later than their talent warrants heading into 2026.',
+      'Kaelon Black prospect profile — why models disagree on him and where he stands in rookie rankings.',
+    ]
+  },
+  {
+    id:'ff-519', pod:'FF', show:'The Fantasy Footballers', date:'2026-05-19',
+    dateLabel:'May 19, 2026',
+    title:'Mock Draft! On-The-Clock Decisions & ADP Standouts for 2026',
+    url:'https://podcasts.apple.com/us/podcast/fantasy-footballers-fantasy-football-podcast/id917453719',
+    notes:[
+      'Full mock draft with live on-the-clock decisions — great for seeing how the hosts value players relative to current ADP.',
+      'Several players identified as significantly overvalued or undervalued at their current draft positions heading into summer.',
+      'Hosts highlight which positions offer the best value in early, middle, and late rounds of 2026 drafts.',
+      'Discussion of draft strategies — zero RB, hero RB, and how to react when positional runs happen.',
+    ]
+  },
+  {
+    id:'ff-514', pod:'FF', show:'The Fantasy Footballers', date:'2026-05-14',
+    dateLabel:'May 14, 2026',
+    title:'Dynasty Week: Rookie Targets & 2026 Dynasty Strategy',
+    url:'https://podcasts.apple.com/us/podcast/fantasy-footballers-fantasy-football-podcast/id917453719',
+    notes:[
+      'Dynasty Week focus — full breakdown of 2026 rookie class and where each player fits into dynasty roster construction.',
+      'Hosts discuss which veterans are buy-low candidates following a down 2025 season and who has dynasty sell value.',
+      'Wide receiver class evaluation: depth is strong but top-end talent is debated relative to recent classes.',
+      'Colston Loveland and Tyler Warren discussed as the most intriguing young TE options in dynasty.',
+    ]
+  },
+  {
+    id:'ff-512', pod:'FF', show:'The Fantasy Footballers', date:'2026-05-12',
+    dateLabel:'May 12, 2026',
+    title:'Dynasty Trades: Buy/Sell Players + Breece Hall Contract Reaction',
+    url:'https://podcasts.apple.com/us/podcast/fantasy-footballers-fantasy-football-podcast/id917453719',
+    notes:[
+      'Andy, Mike, and Jason each pick dynasty trade targets and players to move off — Harold Fannin Jr. highlighted as a buy.',
+      "Breece Hall's contract extension with the Jets discussed — cementing his role but QB situation remains the ceiling limiter.",
+      'George Pickens to Dallas deep dive — how reuniting with Dak Prescott changes his dynasty and redraft outlook.',
+      "Common dynasty mistakes: overvaluing age-declining veterans and chasing last year's breakout players.",
+    ]
+  },
+  {
+    id:'lr-1098', pod:'LR', show:'Late Round FF Podcast', date:'2026-05-08',
+    dateLabel:'May 8, 2026',
+    title:'Ep. 1098: Post-Draft Rookie Rankings — Tiers & How to Attack Your Draft',
+    url:'https://podcasts.apple.com/us/podcast/the-late-round-fantasy-football-podcast/id1224965828',
+    notes:[
+      'JJ reveals updated post-NFL Draft rookie rankings with full tier breakdowns now that landing spots are known.',
+      'Explanation of the methodology behind the tiers — why some highly drafted players rank lower than expected.',
+      'Discussion of which rookies have the clearest path to immediate production vs. developmental timelines.',
+      'Ashton Jeanty (LV) and Omarion Hampton (LAC) highlighted as the top two dynasty-relevant rookie RBs.',
+    ]
+  },
+  {
+    id:'ff-507', pod:'FF', show:'The Fantasy Footballers', date:'2026-05-07',
+    dateLabel:'May 7, 2026',
+    title:'Post-Draft Overreactions: Overvalued & Undervalued Players for 2026',
+    url:'https://podcasts.apple.com/us/podcast/fantasy-footballers-fantasy-football-podcast/id917453719',
+    notes:[
+      'Hosts identify which players fantasy managers are overreacting to following the NFL Draft — both up and down.',
+      'Rookie landing spot analysis: which first-round picks landed in situations that accelerate or hinder fantasy value.',
+      'Veteran players whose ADP has moved too dramatically in either direction following draft-weekend news.',
+      'Specific call-outs on WR situations where target share math does not work out at current draft prices.',
+    ]
+  },
+  {
+    id:'lr-1095', pod:'LR', show:'Late Round FF Podcast', date:'2026-04-28',
+    dateLabel:'Apr 28, 2026',
+    title:'Ep. 1095: NFL Draft Breakdown — What Front Offices Were Thinking',
+    url:'https://podcasts.apple.com/us/podcast/the-late-round-fantasy-football-podcast/id1224965828',
+    notes:[
+      'JJ goes team-by-team through the NFL Draft analyzing front-office logic rather than just listing rookie rankings.',
+      'Key insight: draft capital spent on skill positions signals usage intent — helps calibrate rookie projections.',
+      'Discussion of which teams over-drafted at RB and WR and what that means for veterans on those rosters.',
+      'Jeremiyah Love and Cam Skattebo highlighted as the most intriguing late-round dynasty RB dart throws.',
+    ]
+  },
+];
+
+let activePodFilter = 'ALL';
+
+function renderPodcasts() {
+  const feed = document.getElementById('pod-feed');
+  const filtered = activePodFilter === 'ALL' ? PODCASTS : PODCASTS.filter(p => p.pod === activePodFilter);
+  feed.innerHTML = '<div class="pod-feed">' + filtered.map(ep => `
+    <div class="pod-item" id="pod-${ep.id}">
+      <div class="pod-header" onclick="togglePod('${ep.id}')">
+        <div class="pod-logo pod-logo-${ep.pod.toLowerCase()}">${ep.pod}</div>
+        <div class="pod-meta">
+          <div class="pod-show">${ep.show.toUpperCase()}</div>
+          <div class="pod-title">${ep.title}</div>
+          <div class="pod-date">${ep.dateLabel}</div>
+        </div>
+        <div class="pod-right">
+          <a class="pod-listen" href="${ep.url}" target="_blank" onclick="event.stopPropagation()">▶ LISTEN</a>
+          <span class="pod-chevron" id="chev-${ep.id}">▼</span>
+        </div>
+      </div>
+      <div class="pod-sparknotes" id="notes-${ep.id}">
+        <div class="pod-sparknotes-head">SPARKNOTES</div>
+        ${ep.notes.map(n => `<div class="pod-bullet">${n}</div>`).join('')}
+      </div>
+    </div>`).join('') + '</div>';
+}
+
+function togglePod(id) {
+  const notes = document.getElementById('notes-' + id);
+  const chev  = document.getElementById('chev-'  + id);
+  const open  = notes.classList.toggle('open');
+  chev.classList.toggle('open', open);
+}
+
+document.getElementById('pod-filters').addEventListener('click', e => {
+  const btn = e.target.closest('.filter-btn');
+  if (!btn) return;
+  document.querySelectorAll('#pod-filters .filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  activePodFilter = btn.dataset.pod;
+  renderPodcasts();
+});
+
+renderPodcasts();
 
 /* ══════════════════════════════════════════════
    TAB ROUTING
@@ -1216,21 +1154,22 @@ document.querySelectorAll('.tab').forEach(tab => {
 
   state.projections = ESPN_PROJECTIONS;
   state.rankings    = ESPN_RANKINGS;
-  state.scoring     = 'std';   // default to Standard scoring
+  state.scoring     = 'std';
+  state.lastSource  = 'ESPN · Mike Clay · May 2026';
 
   renderProjections();
   renderRankings();
-  renderStartSit();
   updateSummary();
 
   document.getElementById('last-updated').textContent = 'ESPN · Mike Clay · May 2026';
   document.getElementById('week-pill').textContent    = '2026 SEASON';
   document.getElementById('rank-week-label').textContent = '2026 SEASON';
+  document.getElementById('s-last-load').textContent  = 'May 2026';
+  document.getElementById('s-last-source').textContent = 'ESPN · Mike Clay';
 
-  // Add ESPN source banner
   const banner = document.createElement('div');
   banner.style.cssText = 'background:#0f1520;border:1px solid #1e2a3a;border-radius:6px;padding:8px 14px;margin-bottom:18px;font-size:10px;color:#4a6080;letter-spacing:0.06em;display:flex;align-items:center;gap:8px;flex-wrap:wrap;';
-  banner.innerHTML = '<span style="color:#2a6099;font-size:13px;">◈</span> DEFAULT DATA: ESPN Fantasy Football 2026 PPR Rankings · Mike Clay (May 2026) · Points estimated by positional rank tier; Standard/Half-PPR computed from reception estimates · Upload your own CSV to override';
+  banner.innerHTML = '<span style="color:#2a6099;font-size:13px;">◈</span> DEFAULT DATA: ESPN Fantasy Football 2026 PPR Rankings · Mike Clay (May 2026) · Points estimated by positional rank tier; STD/Half-PPR computed from reception estimates';
   document.querySelector('#page-projections .summary-row').before(banner);
 })();
 
